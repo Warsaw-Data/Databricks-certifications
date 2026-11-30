@@ -6,6 +6,54 @@ copy targets DBR 15.4 LTS; its changes have only been checked statically and
 have **not** been run or certified on a Databricks workspace. Course content
 has not been updated against the current certification exam.
 
+## Serverless / Databricks Free Edition version
+
+The [`Serverless`](data-enginer%20associate%20cert/Serverless) directory is a
+migration of the whole course (modules DE 0-7, solutions included) to
+**serverless compute**, so it runs in a
+[Databricks Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations)
+workspace, which offers only serverless compute. The original notebooks outside
+that directory are unchanged and target classic clusters.
+
+How to use it:
+
+1. Import the `Serverless` directory into your workspace, keeping its structure.
+2. Attach [`00 - Environment Check`](data-enginer%20associate%20cert/Serverless/00%20-%20Environment%20Check.py)
+   to **Serverless** compute and run all cells; fix any failing check first.
+3. Work through `DE 0` ... `DE 7`; solutions are in `Serverless/Solutions`.
+   [`Version Info`](data-enginer%20associate%20cert/Serverless/Version%20Info.py)
+   lists the differences and troubleshooting.
+
+What changed compared to the original course:
+
+- No `dbacademy` wheel, no GitHub or dataset downloads. Shared setup is
+  `Serverless/Includes/_serverless_common.py`.
+- All data is **synthetic**, generated deterministically into a Unity Catalog
+  Volume by `Serverless/Includes/_synthetic_data.py`. Schemas follow the Academy
+  data, but values and row counts differ; prose, asserts and labs were adjusted.
+- Everything lives in catalog `workspace`: tables in `workspace.dea_course`,
+  generated datasets in `/Volumes/workspace/dea_datasets/course`, lesson files in
+  `/Volumes/workspace/dea_course/working`. No DBFS, mounts or `hive_metastore`.
+- Pipelines (Lakeflow Spark Declarative Pipelines, formerly Delta Live Tables)
+  and jobs are created manually in the UI on serverless compute; the notebooks
+  print the settings to enter and can check the resulting tables.
+- Classic-only content (cluster creation, cluster policies, JDBC/SQLite sources,
+  Spark UI, `VACUUM ... RETAIN 0 HOURS`, admin and `hive_metastore` upgrade
+  lessons) is kept for reference with an "outdated" note and a link to current
+  documentation, or replaced by a runnable serverless alternative.
+- Sections whose UI or terminology changed carry a *"This section may be
+  outdated"* note with a link. The course follows the 2023 exam outline; check
+  the current [exam page](https://www.databricks.com/learn/certification/data-engineer-associate),
+  which now also covers topics such as CI/CD that the course does not.
+
+These notebooks were checked statically (unit tests under `tests/`) but have
+**not** been run on a Databricks workspace; expect to fix small issues on first
+run. Free Edition has a daily compute quota, one 2X-Small SQL warehouse, at most
+one active pipeline per type and restricted internet access. See the
+[serverless limitations](https://docs.databricks.com/aws/en/compute/serverless/limitations).
+
+The rest of this README describes the original classic-compute notebooks.
+
 ## Runtime and compute
 
 DBR 15.4 LTS is supported until August 19, 2027. See the
